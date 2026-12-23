@@ -1,0 +1,219 @@
+
+# FSM Verification – Mealy and Moore Sequence Detector
+
+## 1. Project Overview
+
+This project implements and verifies two types of Finite State Machines (FSMs): Mealy and Moore.
+
+Both FSMs are designed to detect the binary sequence `1011` from a serial input stream.
+
+The project focuses on RTL design, functional verification, self-checking testbench development, reset verification, overlapping sequence detection, and waveform analysis.
+
+The verification environment compares the actual DUT outputs against an independent reference model to identify functional mismatches.
+
+## 2. Project Objectives
+
+- Understand Mealy and Moore FSM architectures.
+- Implement sequence detectors using Verilog HDL.
+- Develop independent RTL modules for both FSM types.
+- Create a self-checking verification testbench.
+- Verify state transitions and output behaviour.
+- Test overlapping sequence detection.
+- Verify synchronous reset functionality.
+- Perform directed and random testing.
+- Analyse simulation waveforms.
+- Develop verification reports.
+
+## 3. Design Specifications
+
+| Parameter | Specification |
+|---|---|
+| Design type | Mealy and Moore FSM |
+| Target sequence | 1011 |
+| Input | Serial 1-bit data |
+| Clock | Positive-edge triggered |
+| Reset | Active-high synchronous |
+| Mealy states | 4 |
+| Moore states | 5 |
+| Detection | Overlapping supported |
+| Output | Single-cycle detection pulse |
+
+## 4. Mealy FSM
+
+The Mealy FSM generates its output based on the current state and current input.
+
+### State definitions
+
+| State | Description |
+|---|---|
+| S0 | Initial state |
+| S1 | Detected prefix 1 |
+| S2 | Detected prefix 10 |
+| S3 | Detected prefix 101 |
+
+The output becomes HIGH when the FSM is in S3 and receives input 1.
+
+### RTL implementation
+
+File: `rtl/mealy_fsm.v`
+
+## 5. Moore FSM
+
+The Moore FSM generates its output based only on the current state.
+
+### State definitions
+
+| State | Description |
+|---|---|
+| S0 | Initial state |
+| S1 | Detected prefix 1 |
+| S2 | Detected prefix 10 |
+| S3 | Detected prefix 101 |
+| S4 | Sequence detected |
+
+The output becomes HIGH when the FSM enters S4.
+
+### RTL implementation
+
+File: `rtl/moore_fsm.v`
+
+## 6. Verification Environment
+
+The project uses a self-checking Verilog testbench.
+
+### Testbench components
+
+- Clock generator
+- Reset generator
+- Input stimulus generator
+- Independent reference model
+- Output checker
+- Error reporting mechanism
+- Waveform dump generation
+
+### Verification methodology
+
+The reference model uses a sliding four-bit input window to determine whether the sequence `1011` has been received.
+
+The expected output is independently compared with the Mealy and Moore DUT outputs at their respective sampling points.
+
+## 7. Test Scenarios
+
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC01 | Reset operation | PASS |
+| TC02 | Valid sequence 1011 | Detection |
+| TC03 | Invalid sequence 1010 | No detection |
+| TC04 | All-zero input | No detection |
+| TC05 | All-one input | No detection |
+| TC06 | Overlapping sequence | Two detections |
+| TC07 | Reset during partial sequence | Previous match cleared |
+| TC08 | Random input stream | Correct detection |
+
+## 8. Tools and Technologies
+
+- Verilog HDL
+- Icarus Verilog
+- GTKWave
+- ModelSim / QuestaSim (optional)
+- Git
+- GitHub
+
+## 9. Project Directory Structure
+
+```text
+FSM_Verification/
+│
+├── rtl/
+│   ├── mealy_fsm.v
+│   └── moore_fsm.v
+│
+├── testbench/
+│   └── tb_fsm.v
+│
+├── simulation/
+│   └── fsm_waveform.vcd
+│
+├── docs/
+│   ├── mealy_fsm.png
+│   └── moore_fsm.png
+│
+└── README.md
+```
+
+## 10. Simulation Instructions
+
+### Install Icarus Verilog
+
+```bash
+sudo apt update
+sudo apt install iverilog gtkwave
+```
+
+### Compile the design
+
+```bash
+iverilog -g2005 -Wall -o fsm_sim \
+rtl/mealy_fsm.v \
+rtl/moore_fsm.v \
+testbench/tb_fsm.v
+```
+
+### Run simulation
+
+```bash
+vvp fsm_sim
+```
+
+### View waveforms
+
+```bash
+gtkwave fsm_waveform.vcd
+```
+
+## 11. Expected Verification Results
+
+The simulation should verify:
+
+- Correct detection of the binary sequence 1011.
+- No false detection for invalid input sequences.
+- Correct overlapping sequence detection.
+- Proper synchronous reset behaviour.
+- Correct Mealy and Moore output timing.
+- Correct operation under random input patterns.
+
+A successful regression should report zero functional mismatches.
+
+## 12. Verification Skills Demonstrated
+
+- RTL Design and Verification
+- Finite State Machine Design
+- Verilog HDL Programming
+- Testbench Development
+- Functional Verification
+- Reference Model Development
+- Self-Checking Testbenches
+- Directed and Random Testing
+- Reset Verification
+- Waveform Analysis
+- Functional Coverage Concepts
+- Digital Design Debugging
+
+## 13. Future Improvements
+
+- Implement SystemVerilog-based verification.
+- Add functional coverage.
+- Add SystemVerilog Assertions (SVA).
+- Develop constrained-random stimulus.
+- Implement a reusable scoreboard.
+- Add code coverage analysis.
+- Run regression testing using QuestaSim.
+- Develop an automated verification report.
+
+## 14. Conclusion
+
+This project demonstrates the implementation and functional verification of Mealy and Moore finite state machines using Verilog HDL.
+
+An independent reference model and self-checking testbench are used to verify sequence detection, overlapping patterns, reset functionality, and output timing.
+
+The project provides practical exposure to RTL verification methodologies and digital design debugging.
